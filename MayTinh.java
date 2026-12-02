@@ -1,4 +1,6 @@
-public abstract class MayTinh {
+import java.time.Year;
+
+public abstract class MayTinh implements IAction {
     private String maMay;
     private String hangSX;
     private double giaGoc;
@@ -8,10 +10,10 @@ public abstract class MayTinh {
     }
 
     public MayTinh(String maMay, String hangSX, double giaGoc, int namSX) {
-        this.maMay = maMay;
-        this.hangSX = hangSX;
+        setMaMay(maMay);
+        setHangSX(hangSX);
         setGiaGoc(giaGoc);
-        this.namSX = namSX;
+        setNamSX(namSX);
     }
 
     public String getMaMay() {
@@ -19,7 +21,10 @@ public abstract class MayTinh {
     }
 
     public void setMaMay(String maMay) {
-        this.maMay = maMay;
+        if (maMay == null || maMay.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mã máy không được để trống!");
+        }
+        this.maMay = maMay.trim();
     }
 
     public String getHangSX() {
@@ -27,7 +32,10 @@ public abstract class MayTinh {
     }
 
     public void setHangSX(String hangSX) {
-        this.hangSX = hangSX;
+        if (hangSX == null || hangSX.trim().isEmpty()) {
+            throw new IllegalArgumentException("Hãng sản xuất không được để trống!");
+        }
+        this.hangSX = hangSX.trim();
     }
 
     public double getGiaGoc() {
@@ -35,8 +43,8 @@ public abstract class MayTinh {
     }
 
     public void setGiaGoc(double giaGoc) {
-        if (giaGoc < 0) {
-            throw new IllegalArgumentException("Giá gốc không được âm!");
+        if (Double.isNaN(giaGoc) || Double.isInfinite(giaGoc) || giaGoc < 0) {
+            throw new IllegalArgumentException("Giá gốc không hợp lệ (không được âm hoặc NaN/vô cực)!");
         }
         this.giaGoc = giaGoc;
     }
@@ -46,13 +54,22 @@ public abstract class MayTinh {
     }
 
     public void setNamSX(int namSX) {
+        int namHienTai = Year.now().getValue();
+        if (namSX < 1970 || namSX > namHienTai) {
+            throw new IllegalArgumentException("Năm sản xuất phải nằm trong khoảng 1970 - " + namHienTai + "!");
+        }
         this.namSX = namSX;
     }
 
-    // Phương thức trừu tượng: mỗi loại máy có cách tính giá bán khác nhau
+    // Phương thức trừu tượng từ IAction: mỗi loại máy có cách tính giá bán khác nhau
+    @Override
     public abstract double tinhGiaBan();
 
+    @Override
     public void hienThiThongTin() {
+        if (maMay == null || hangSX == null || namSX < 1970) {
+            throw new IllegalStateException("Thông tin máy tính chưa được khởi tạo đầy đủ!");
+        }
         System.out.printf("Mã: %s | Hãng: %s | Năm SX: %d | Giá gốc: %,.0f VNĐ", maMay, hangSX, namSX, giaGoc);
     }
 }
